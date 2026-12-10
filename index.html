@@ -285,6 +285,8 @@ textarea{width:100%;min-height:110px;font:13px/1.4 monospace;border-radius:10px;
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .qtext sup,.opt sup,.ex sup,.data sup{font-size:.68em;line-height:0}
 .qtext .data{font-size:18px}
+.fade{position:absolute;inset:0;background:#000;z-index:5;pointer-events:none;animation:fd .45s forwards}@keyframes fd{0%{opacity:1}100%{opacity:0}}
+.lockq{background:#f3efff;border-radius:12px;padding:8px 10px;margin:8px 0;display:flex;align-items:center;gap:8px}.lockq .lq{flex:1;font-weight:700;font-size:15px;line-height:1.5}.dial{display:flex;flex-direction:column;align-items:center;gap:3px}.dial b{font:900 24px monospace;width:38px;text-align:center;background:#1e2230;color:#7af07a;border-radius:8px;padding:2px 0}.dial button{border:0;background:#dcd6f0;border-radius:6px;width:38px;height:30px;font-size:14px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -646,6 +648,7 @@ const BADGES = {
   b1: ['👽', '소인수분해 마스터', '소수 외계인 킹 격파'], b2: ['🤖', '최대공약수 마스터', '최대공약수 로봇 격파'], b3: ['🐋', '최소공배수 마스터', '공배수 혜성 고래 격파'],
   b4: ['🌌', '소인수 정복자', '블랙홀 황제 격파'], trainer: ['⚔️', '트레이너 킬러', '트레이너 5명 이기기'], rival: ['🔥', '라이벌 완승', '라이벌에게 3번 모두 이기기'], rare: ['✨', '희귀 헌터', '희귀 몬스터 잡기'], dex: ['📖', '도감 완성', '몬스터 도감 다 채우기'], c10: ['🔥', '콤보 장인', '10콤보 달성'], c20: ['⚡', '콤보 전설', '20콤보 달성'],
   nohit: ['🛡️', '무적', '피해 없이 보스 격파'], q100: ['📚', '백 문제 돌파', '정답 100개'], p5: ['🥚', '펫 수집가', '펫 5종 모으기'], lv10: ['⭐', '레벨 10', '레벨 10 달성'],
+  granny: ['👓', '친절한 이웃', '별빛 할머니의 돋보기 찾아 드리기'], safe: ['🔐', '금고 해커', '소수 박사의 금고 열기'], home: ['🏠', '집 탐험가', '집 안의 숨은 물건 모두 찾기'],
 };
 const CARDS = [
   { ic: '⚔️', n: '레이저 연필', d: '공격력 +5', f: () => S.atk += 5 },
@@ -762,7 +765,7 @@ function sndBtn(id) { const b = $(id); if (!b) return; b.textContent = sndIcon()
 // ---------- 저장 ----------
 const SAVE_KEY = 'primequest_save_v1';
 let S = load();
-function fresh(name) { return { v: 1, name, lv: 1, exp: 0, coins: 100, atk: 20, maxHp: 100, time: 0, crit: 10, hints: 2, pets: [], pet: null, pos: null, tut: false, chests: [], seen: '', mapv: 3, crystals: [], dex: [], beaten: [], rival: {}, rivalName: '', cleared: {}, badges: [], wrong: [], st: { ok: 0, total: 0, best: 0 }, daily: { d: '', n: 0, got: false } }; }
+function fresh(name) { return { v: 1, name, lv: 1, exp: 0, coins: 100, atk: 20, maxHp: 100, time: 0, crit: 10, hints: 2, pets: [], pet: null, pos: null, tut: false, chests: [], seen: '', mapv: 3, crystals: [], dex: [], beaten: [], rival: {}, rivalName: '', cleared: {}, badges: [], wrong: [], st: { ok: 0, total: 0, best: 0 }, daily: { d: '', n: 0, got: false }, house: { found: [], q: 0 } }; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function load() { try { const o = JSON.parse(localStorage.getItem(SAVE_KEY)); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -989,10 +992,14 @@ const ZONES = [
   { id: 1, y0: 39, y1: 55, name: '🚀 별빛 기지 · 소수 평원 (소인수분해)', unit: 1, g: ['#7fd6c2', '#71c8b3'], tall: '#2f9a88', tree: '#c46ad8' },
 ];
 const CAVE = { id: 5, y0: 13, y1: 37, name: '💎 비밀의 얼음 혜성 동굴', unit: 4, g: ['#2a3a5a', '#243352'], tall: '#24405e', tree: '#1e2a44' };
-const zoneAt = (y, x) => (x !== undefined && x >= 34 && y >= 13 && y <= 37) ? CAVE : ZONES.find(z => y >= z.y0 && y <= z.y1);
+const ROOMS = [
+  { id: 6, indoor: 1, unit: 0, name: '🏠 별빛 할머니 댁', x0: 33, y0: 40, door: [4, 50], out: [4, 51], inn: [38, 45], exit: [38, 46], g: ['#c8955a', '#a8743e'], wall: '#f6e6cc', wall2: '#e8d2b0' },
+  { id: 7, indoor: 1, unit: 0, name: '🔭 소수 박사의 연구실', x0: 33, y0: 47, door: [25, 50], out: [25, 51], inn: [38, 52], exit: [38, 53], g: ['#c4cede', '#aebad0'], wall: '#d6e4f4', wall2: '#bccde4' },
+];
+const zoneAt = (y, x) => (x !== undefined && x >= 33 && y >= 40) ? (y <= 46 ? ROOMS[0] : ROOMS[1]) : (x !== undefined && x >= 34 && y >= 13 && y <= 37) ? CAVE : ZONES.find(z => y >= z.y0 && y <= z.y1);
 const HOUSES = [{ x: 2, y: 48, w: 5, h: 3, roof: '#ff8a5a' }, { x: 23, y: 48, w: 5, h: 3, roof: '#5ab0ff' }, { x: 12, y: 48, w: 4, h: 3, roof: '#b07aff' }];
 const TXT = {
-  village: ['🚀 <b>별빛 기지</b>', '은하수 강의 왼쪽 다리를 건너 북쪽 평원으로 가면, 오른쪽 끝에서 소수 외계인 킹이 소행성대 입구를 지키고 있어요.', '⚠️ 보스들은 보호막에 싸여 있어요. 그 지역에 숨겨진 <b>💎 별빛 수정 3개</b>를 모아야 보호막이 풀려요.', '소행성대와 성운은 미로처럼 길이 얽혀 있어요. 막다른 길에는 보물상자가 숨어 있을지도!', '길을 잃으면 <b>START → 🗺️ 지도</b>를 열어 보세요.'],
+  village: ['🚀 <b>별빛 기지</b>', '은하수 강의 왼쪽 다리를 건너 북쪽 평원으로 가면, 오른쪽 끝에서 소수 외계인 킹이 소행성대 입구를 지키고 있어요.', '⚠️ 보스들은 보호막에 싸여 있어요. 그 지역에 숨겨진 <b>💎 별빛 수정 3개</b>를 모아야 보호막이 풀려요.', '소행성대와 성운은 미로처럼 길이 얽혀 있어요. 막다른 길에는 보물상자가 숨어 있을지도!', '길을 잃으면 <b>START → 🗺️ 지도</b>를 열어 보세요.', '🏠 주황 돔과 파란 돔에는 들어가 볼 수 있어요. 집 안 물건을 <b>A 버튼</b>으로 조사해 보세요!'],
   c1: ['📘 <b>소인수분해 안내판</b>', '소수: 약수가 1과 자기 자신뿐인 수 (2, 3, 5, 7, 11, …)<br>합성수: 약수가 3개 이상인 수 · 1은 둘 다 아님', '소인수분해: 자연수를 소인수만의 곱으로 나타내기<br>예) 72 = 2³ × 3²', '약수의 개수 = (지수 + 1)끼리의 곱<br>예) 2³ × 3² → (3 + 1) × (2 + 1) = 12개'],
   w1: ['⚠️ 이 앞 소행성대 입구를 <b>소수 외계인 킹</b>이 막고 있다!'],
   c2: ['📘 <b>최대공약수 안내판</b>', '공약수는 최대공약수의 약수!', '소인수분해로 구하기: <b>공통인</b> 소인수를 골라 지수가 <b>작은</b> 것끼리 곱하기<br>예) 2³ × 3, 2² × 3² × 5 → 2² × 3', '최대공약수가 1인 두 수 = 서로소<br>"똑같이 남김없이 · 될 수 있는 대로 많이/크게" → 최대공약수'],
@@ -1006,7 +1013,9 @@ const NPCS = [
   { x: 13, y: 52, name: '기지 대장', look: { shirt: '#3a6ab0', hair: '#e8e8e8', style: 'cap', cap: '#f4f4f4' }, talk: () => [`어서 와, 대원 <b>${esc(S.name)}</b>!`, '요즘 북쪽 하늘에 소인수 몬스터들이 나타나 항로를 막고 있어.', '은하수 강을 건너 평원, 소행성대, 성운을 지나 블랙홀 황제의 우주선까지 가 줄 수 있겠니? 소행성대와 성운은 미로 같으니 조심하렴.', '보스들은 보호막에 싸여 있어. 지역마다 숨겨진 <b>💎 별빛 수정 3개</b>를 찾아야 싸울 수 있지. 수정은 <b>수정 수호 로봇</b>이 지키고 있어.', '🎮 <b>방향키</b>로 이동, <b>A</b>로 말 걸기·조사하기, <b>START</b>로 메뉴!<br>안내판을 조사하면 개념 정리를, 메뉴의 🗺️ 지도로 가 본 곳을 볼 수 있어.'] },
   { x: 25, y: 52, name: '펫 상인', look: { shirt: '#d08a2a', hair: '#5a3a1a' }, talk: () => ['우주 알 하나에 코인 100개! 어떤 펫이 나올까?'], act: () => petPage() },
   { x: 4, y: 52, name: '기록관', look: { shirt: '#4a7bd0', hair: '#2a2a2a', style: 'long' }, talk: () => ['틀린 문제는 전부 오답 노트에 기록해 두었어. 복습하고 출발하렴!'], act: () => notePage() },
-  { x: 18, y: 50, name: '꼬마', look: { shirt: '#e05a8a', hair: '#3a2a1a', style: 'pig' }, talk: () => ['은하수 강은 건널 수 없어! <b>왼쪽 다리</b>로 건너야 해.', '평원 풀숲이랑 기지 구석에서 뭔가 반짝이는 걸 봤어! 그게 수정인가?', '진한 풀숲에 들어가면 야생 몬스터가 튀어나와. 잡으면 경험치랑 코인을 줘!'] },
+  { x: 18, y: 50, name: '꼬마', look: { shirt: '#e05a8a', hair: '#3a2a1a', style: 'pig' }, talk: () => ['주황 돔은 <b>별빛 할머니 댁</b>, 파란 돔은 <b>소수 박사 연구실</b>이야. 문 앞에서 ▲ 누르면 들어갈 수 있어!', '은하수 강은 건널 수 없어! <b>왼쪽 다리</b>로 건너야 해.', '평원 풀숲이랑 기지 구석에서 뭔가 반짝이는 걸 봤어! 그게 수정인가?', '진한 풀숲에 들어가면 야생 몬스터가 튀어나와. 잡으면 경험치랑 코인을 줘!'] },
+  { x: 35, y: 43, name: '별빛 할머니', look: { shirt: '#b0508a', hair: '#f0f0f0', style: 'long' }, talk: () => grannyTalk() },
+  { x: 39, y: 50, name: '소수 박사', look: { shirt: '#f4f4f4', hair: '#8a8a8a', style: 'spiky' }, talk: () => profTalk() },
   { x: 15, y: 32, name: '소행성 광부', look: { shirt: '#c07a2a', hair: '#3a2a1a', style: 'cap', cap: '#f0c020' }, talk: () => ['여긴 소행성이 빽빽해서 다들 길을 잃지.', '광석 48개, 보석 36개를 똑같이 남김없이 상자에 나눠 담으려면? 최대공약수 12상자야!', '로봇은 소행성대 왼쪽 위 끝에 있어.', '아, 그리고… 소행성대 <b>오른쪽 아래 맨 끝</b>에 가끔 반짝이는 이상한 바위가 있어. 그 뒤로 비밀 동굴이 있다는 소문이…', '동굴에는 황금 외계인 같은 희귀 몬스터가 산다더라!'] },
   { x: 15, y: 18, name: '성운 탐사대원', look: { shirt: '#c0503a', hair: '#222', style: 'spiky' }, talk: () => ['행성 A는 6일마다, 행성 B는 8일마다 기지 앞을 지나가. 둘이 다시 함께 지나가는 건 최소공배수인 24일 뒤야!', '고래는 성운 오른쪽 위 끝, 우주선 입구를 지키고 있어.'] },
 ];
@@ -1097,8 +1106,13 @@ function buildMap() {
     shuf(dead).slice(0, 3).forEach(([x, y]) => set(x, y, 'X'));
   }
   for (let x = 31; x <= 34; x++) set(x, 37, 'q'); set(35, 37, 'v'); set(30, 37, 'Q');
+  // ---- 집 안 (지도 오른쪽 아래 빈 곳에 방 두 개) ----
+  rect(33, 40, MW - 33, MH - 40, '0');
+  for (const r of ROOMS) { rect(r.x0, r.y0, 11, 7, 'Y'); rect(r.x0 + 1, r.y0 + 2, 9, 4, 'o'); set(r.exit[0], r.exit[1], 'E'); set(r.door[0], r.door[1], 'D'); }
+  set(34, 41, 'k'); set(35, 41, 'k'); set(37, 41, 'n'); set(39, 41, 'p'); set(41, 41, 'U'); set(42, 42, 'z'); set(42, 43, 'z'); set(37, 43, 'J'); set(38, 43, 'J'); set(34, 45, 'j'); set(41, 45, 'd');
+  set(34, 48, 'k'); set(35, 48, 'G'); set(36, 48, 'G'); set(37, 48, 'G'); set(39, 48, 'n'); set(41, 48, 'k'); set(42, 48, 'k'); set(34, 49, 'p'); set(36, 50, 'J'); set(37, 50, 'J'); set(42, 50, 'V'); set(34, 52, 'd'); set(42, 52, 'F');
   for (const id in GATES) { const [x, y] = GATES[id]; set(x, y, id == 4 ? '=' : '.'); }
-  for (const n of NPCS) set(n.x, n.y, g[n.y][n.x] === '=' ? '=' : '.');
+  for (const n of NPCS) set(n.x, n.y, g[n.y][n.x] === '=' ? '=' : g[n.y][n.x] === 'o' ? 'o' : '.');
   TRAINERS = pickTrainers(g, rnd);
   return g;
 }
@@ -1107,7 +1121,7 @@ function svgImg(svg) { if (!IMG[svg]) { const i = new Image(); i.src = 'data:ima
 let W_ = null, RAF = 0;
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 function bossAt(x, y) { for (const b of BOSSES) { const [bx, by] = GATES[b.id]; if (bx === x && by === y && !S.cleared[b.id]) return b; } return null; }
-function blocked(x, y) { const t = MAP[y] && MAP[y][x]; if (!t || 'TrCHP~SXwK'.includes(t)) return true; if (NPCS.some(n => n.x === x && n.y === y)) return true; if (TRAINERS.some(n => n.x === x && n.y === y)) return true; return !!bossAt(x, y); }
+function blocked(x, y) { const t = MAP[y] && MAP[y][x]; if (!t || 'TrCHP~SXwKY0knpUGzJjdVF'.includes(t)) return true; if (NPCS.some(n => n.x === x && n.y === y)) return true; if (TRAINERS.some(n => n.x === x && n.y === y)) return true; return !!bossAt(x, y); }
 
 // ---------- 트레이너 (눈이 마주치면 승부!) · 라이벌 ----------
 const TR_DATA = {
@@ -1208,7 +1222,7 @@ async function rivalEvent(stage) {
 function world() {
   B = null; cancelAnimationFrame(RAF); if (!MAP) MAP = buildMap();
   if (S.mapv !== MAPV) { S.mapv = MAPV; S.pos = null; S.seen = ''; S.chests = []; S.crystals = []; }
-  S.chests = S.chests || []; S.crystals = S.crystals || []; S.dex = S.dex || []; S.beaten = S.beaten || []; S.rival = S.rival || {};
+  S.chests = S.chests || []; S.crystals = S.crystals || []; S.house = S.house || { found: [], q: 0 }; S.house.found = S.house.found || []; S.house.q = S.house.q || 0; S.dex = S.dex || []; S.beaten = S.beaten || []; S.rival = S.rival || {};
   for (const t of TRAINERS) { t.x = t.hx; t.y = t.hy; t.dir = t.hdir; t.mv = null; t.alert = 0; }
   if (!S.pos || blocked(S.pos.x, S.pos.y)) S.pos = { ...SPAWN };
   loadSeen(); markSeen(S.pos.x, S.pos.y);
@@ -1244,6 +1258,9 @@ function showZone(z) { const el = $('#zone'); if (!el) return; el.textContent = 
 function tryMove(dir) {
   W_.dir = dir; const [dx, dy] = DIRS[dir], nx = W_.x + dx, ny = W_.y + dy;
   const b = bossAt(nx, ny); if (b) { W_.held = null; return bossTalk(b); }
+  const tt = MAP[ny] && MAP[ny][nx];
+  if (tt === 'D') return goRoom(ROOMS.find(r => r.door[0] === nx && r.door[1] === ny), true);
+  if (tt === 'E') return goRoom(ROOMS.find(r => r.exit[0] === nx && r.exit[1] === ny), false);
   if (blocked(nx, ny)) return;
   W_.moving = { fx: W_.x, fy: W_.y, tx: nx, ty: ny, t: 0 }; W_.trail = [{ x: W_.x, y: W_.y }]; W_.x = nx; W_.y = ny;
 }
@@ -1298,6 +1315,8 @@ function press(k) {
     if (MAP[fy][fx] === 'S') return say('', SIGNS[fx + ',' + fy] || ['…']);
     if (MAP[fy][fx] === 'X') return openChest(fx, fy);
     if (MAP[fy][fx] === 'K') return crystalTalk(fx, fy);
+    if (MAP[fy][fx] === 'V') return S.house.safe ? say('', ['텅 빈 금고다. 보물은 이미 꺼냈다.']) : S.house.note ? openSafe() : say('', ['🔐 숫자 다이얼이 달린 금고다.', '비밀번호를 모르겠다… 소수 박사에게 물어보자.']);
+    if (SEARCH[fx + ',' + fy]) return searchObj(fx + ',' + fy);
   }
 }
 function say(who, pages, then) { SND.play('talk'); W_.held = null; W_.dlg = { pages: pages.slice(), then, who }; showPage(); }
@@ -1311,7 +1330,7 @@ function bossTalk(b) {
 // ---------- 탐험 기록 · 보물상자 · 지도 ----------
 let SEEN = null;
 function loadSeen() { SEEN = new Uint8Array(MW * MH); const t = S.seen || ''; for (let i = 0; i < t.length && i < SEEN.length; i++) SEEN[i] = t.charCodeAt(i) === 49 ? 1 : 0; }
-function markSeen(px, py) { let ch = false; for (let y = py - 4; y <= py + 4; y++) for (let x = px - 5; x <= px + 5; x++) if (x >= 0 && y >= 0 && x < MW && y < MH && !SEEN[y * MW + x]) { SEEN[y * MW + x] = 1; ch = true; } if (ch) S.seen = Array.from(SEEN).join(''); }
+function markSeen(px, py) { if (zoneAt(py, px).indoor) return; let ch = false; for (let y = py - 4; y <= py + 4; y++) for (let x = px - 5; x <= px + 5; x++) if (x >= 0 && y >= 0 && x < MW && y < MH && !SEEN[y * MW + x]) { SEEN[y * MW + x] = 1; ch = true; } if (ch) S.seen = Array.from(SEEN).join(''); }
 function openChest(x, y) {
   const k = x + ',' + y; if (S.chests.includes(k)) return say('', ['텅 빈 상자다.']);
   S.chests.push(k); const r = Math.random(); let msg;
@@ -1324,6 +1343,7 @@ function openChest(x, y) {
 }
 function mapModal() {
   if (!W_ || !MAP) return;
+  if (zoneAt(W_.y, W_.x).indoor) return toast('집 안에서는 지도를 볼 수 없어요. 밖에 나가서 열어 보세요!');
   const big = document.createElement('canvas'); big.width = MW * TS; big.height = MH * TS; const g = big.getContext('2d'); g.imageSmoothingEnabled = false;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (SEEN[y * MW + x]) drawTile(g, x, y, x * TS, y * TS); else { g.fillStyle = '#0a0f24'; g.fillRect(x * TS, y * TS, TS, TS); } }
   for (const h of HOUSES) if (SEEN[h.y * MW + h.x]) drawHouse2(g, h);
@@ -1347,7 +1367,8 @@ function draw() {
   for (let y = y0; y <= y0 + VH && y < MH; y++) for (let x = x0; x <= x0 + VW && x < MW; x++) drawTile(ctx, x, y, x * TS - camX, y * TS - camY);
   for (const h of HOUSES) drawHouse(ctx, h, h.x * TS - camX, h.y * TS - camY);
   const ents = [];
-  for (const n of NPCS) ents.push({ y: n.y * TS, f: () => person(ctx, n.x * TS - camX, n.y * TS - camY, n.look, 'down', 0) });
+  const meZ = zoneAt(W_.y, W_.x);
+  for (const n of NPCS) if (meZ.indoor ? zoneAt(n.y, n.x) === meZ : !zoneAt(n.y, n.x).indoor) ents.push({ y: n.y * TS, f: () => person(ctx, n.x * TS - camX, n.y * TS - camY, n.look, 'down', 0) });
   for (const b of BOSSES) if (!S.cleared[b.id]) { const [bx, by] = GATES[b.id]; ents.push({ y: by * TS, f: () => { const bob = Math.round(Math.sin(W_.frame / 280 + b.id) * 1.5); ctx.imageSmoothingEnabled = true; ctx.drawImage(svgImg(b.svg), bx * TS - camX - 10, by * TS - camY - 18 + bob, 36, 33); ctx.imageSmoothingEnabled = false;
       if (b.id <= 3 && crystalsIn(b.id) < 3) { const a = .35 + .2 * Math.sin(W_.frame / 300); ctx.strokeStyle = `rgba(190,120,255,${a + .3})`; ctx.fillStyle = `rgba(170,110,255,${a * .5})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx * TS - camX + 8, by * TS - camY - 2, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } } }); }
   const now = performance.now();
@@ -1370,6 +1391,9 @@ function drawTile(ctx, x, y, sx, sy) {
   const t = MAP[y][x], z = zoneAt(y, x), h = (x * 73 + y * 151) % 7;
   const R = (c, a, b, w, hh) => { ctx.fillStyle = c; ctx.fillRect(sx + a, sy + b, w, hh); };
   const ground = () => { R(z.g[0], 0, 0, 16, 16); if (z.id !== 4 && h < 4) { R(z.g[1], (h * 5 + 2) % 13, (h * 3 + 3) % 13, 2, 1); R(z.g[1], (h * 7 + 8) % 13, (h * 5 + 9) % 13, 1, 2); } };
+  const me = W_ ? zoneAt(W_.y, W_.x) : null;
+  if (me && me.indoor && z !== me) { R('#05060f', 0, 0, 16, 16); return; }
+  if (z.indoor) return (me === z) ? drawIndoor(R, t, x, y, z, h) : roomOutside(R, h);
   if (t === 'c' || t === 'P' || (t === '=' && z.id === 4) || t === 'C' || (z.id === 4 && (t === 'X' || t === 'S'))) {
     R('#3a4262', 0, 0, 16, 16); R('#2c334e', 0, 7, 16, 1); R('#2c334e', 7, 0, 1, 16); R('#4a5478', 1, 1, 2, 2); R('#4a5478', 9, 9, 2, 2); R('#262c44', 0, 15, 16, 1); R('#262c44', 15, 0, 1, 16);
   }
@@ -1405,6 +1429,140 @@ function drawHouse(ctx, h, sx, sy) {
   if (sx > VW * TS || sy > VH * TS || sx + h.w * TS < 0 || sy + h.h * TS < 0) return;
   drawHouseAt(ctx, h, sx, sy);
 }
+// ---------- 집 안: 그리기 · 조사 · 할머니 부탁 · 수학 금고 ----------
+function drawIndoor(R, t, x, y, z, h) {
+  const lab = z.id === 7, f = W_ ? W_.frame : 0;
+  const floor = () => {
+    if (lab) { R((x + y) % 2 ? z.g[0] : z.g[1], 0, 0, 16, 16); R('#ffffff30', 0, 0, 16, 1); R('#00000014', 15, 0, 1, 16); }
+    else { R(z.g[0], 0, 0, 16, 16); R(z.g[1], 0, 7, 16, 1); R(z.g[1], 0, 15, 16, 1); R(z.g[1], y % 2 ? 5 : 11, 0, 1, 7); R(z.g[1], y % 2 ? 12 : 3, 8, 1, 7); }
+  };
+  const wall = () => { if (y === z.y0) { R(z.wall2, 0, 0, 16, 16); R('#00000018', 0, 13, 16, 3); } else { R(z.wall, 0, 0, 16, 16); R(z.wall2, 0, 0, 16, 2); R('#8a7a9a', 0, 13, 16, 3); } };
+  const back = y <= z.y0 + 1;
+  switch (t) {
+    case '0': R('#05060f', 0, 0, 16, 16); break;
+    case 'Y': if (back && x > z.x0 && x < z.x0 + 10) wall(); else { R('#1a1630', 0, 0, 16, 16); R('#2a2448', 1, 1, 14, 14); } break;
+    case 'o': floor(); break;
+    case 'E': floor(); R('#2a2448', 2, 3, 12, 10); R(lab ? '#2ad0e0' : '#ff8a5a', 3, 4, 10, 8); R('#fff', 7, 6, 2, 3); R('#fff', 5, 8, 6, 1); R('#fff', 6, 9, 4, 1); R('#fff', 7, 10, 2, 1); break;
+    case 'k': wall(); R('#00000030', 1, 14, 14, 2); R('#7a4a2a', 1, 0, 14, 15); R('#5a3418', 2, 1, 12, 13); R('#7a4a2a', 1, 5, 14, 1); R('#7a4a2a', 1, 10, 14, 1);
+      for (let i = 0; i < 3; i++) { const yy = 1 + i * 5; [['#e05a5a', 2], ['#5a8ae0', 4], ['#e0c05a', 6], ['#5ac08a', 8], ['#b07ae0', 10], ['#e08a3a', 12]].forEach(([c, xx], j) => { if ((j + i + h) % 5) R(c, xx, yy + ((j + i) % 2), 2, 4 - ((j + i) % 2)); }); } break;
+    case 'n': wall(); R('#4a5674', 2, 2, 12, 11); R('#0c1230', 3, 3, 10, 9); R('#4a5674', 8, 3, 1, 9); R('#4a5674', 3, 7, 10, 1);
+      R(Math.floor(f / 400 + x) % 3 ? '#fff' : '#fff3a0', 4, 4, 1, 1); R('#fff', 10, 5, 1, 1); R('#c8a8ff', 5, 9, 1, 1); R(Math.floor(f / 300) % 2 ? '#fff' : '#9ab', 11, 9, 1, 1); R('#ffcc4d', 11, 4, 2, 2); break;
+    case 'p': wall(); R('#8a5a2a', 3, 2, 10, 10); R('#fffaf0', 4, 3, 8, 8);
+      if (lab) { R('#7a5cff', 5, 4, 2, 2); R('#2ad0e0', 8, 6, 2, 2); R('#ff5d9a', 6, 8, 2, 2); R('#222', 7, 5, 1, 1); } else { R('#9ad0ff', 4, 3, 8, 4); R('#7fd6c2', 4, 7, 8, 4); R('#3a6ab0', 6, 6, 2, 4); R('#f0c8a0', 6, 5, 2, 1); R('#e05a8a', 9, 7, 2, 3); } break;
+    case 'U': wall(); R('#00000030', 2, 14, 12, 2); R('#e8ecf6', 3, 0, 10, 15); R('#c9d2e8', 3, 6, 10, 1); R('#8a96b0', 11, 2, 1, 3); R('#8a96b0', 11, 8, 1, 4); R('#ff8ad0', 5, 2, 2, 2); R('#7af0ff', 7, 9, 2, 2); break;
+    case 'G': wall(); R('#6a4a2a', 0, 2, 16, 11); R('#1f3a32', 0, 3, 16, 9); R('#6a4a2a', 0, 12, 16, 2);
+      { const k = x % 3; R('#e8f0e8', 2, 5, k === 0 ? 8 : 5, 1); R('#e8f0e8', 2, 8, k === 1 ? 9 : 6, 1); if (k === 2) { R('#ffe14d', 3, 5, 4, 1); R('#e8f0e8', 9, 7, 3, 3); R('#1f3a32', 10, 8, 1, 1); } else R('#ffe14d', 11, 5, 2, 1); } break;
+    case 'z': floor(); R('#00000030', 1, 14, 14, 2); if (y === 42) { R('#6a4a2a', 1, 0, 14, 16); R('#fffaf0', 2, 2, 12, 5); R('#e8e0d0', 2, 6, 12, 1); R('#5ab0ff', 2, 8, 12, 8); } else { R('#6a4a2a', 1, 0, 14, 15); R('#5ab0ff', 2, 0, 12, 12); R('#3a8ae0', 2, 11, 12, 1); R('#ffe14d', 5, 3, 2, 2); R('#ffe14d', 10, 7, 1, 1); } break;
+    case 'J': floor(); R('#00000030', 1, 13, 14, 2); R('#a8743e', 0, 4, 16, 7); R('#8a5a2a', 0, 10, 16, 1); R('#6a4a2a', 1, 11, 2, 4); R('#6a4a2a', 13, 11, 2, 4);
+      if (lab) { R('#b0b8c8', 3, 1, 3, 4); R('#5ff2c0', 3, 3, 3, 2); R('#8a96b0', 9, 2, 4, 1); R('#ffcc4d', 10, 3, 2, 2); } else { R('#fff', 3, 3, 4, 2); R('#c08040', 4, 2, 2, 1); R('#fff', 9, 2, 4, 3); R('#a86a3a', 10, 3, 1, 1); R('#a86a3a', 12, 2, 1, 1); } break;
+    case 'j': floor(); R('#00000030', 4, 14, 8, 2); R('#c06a3a', 5, 10, 6, 5); R('#a8502a', 5, 10, 6, 1); R('#2f9a88', 7, 3, 2, 7); R('#c46ad8', 3, 2, 4, 4); R('#c46ad8', 9, 4, 4, 4); R('#ffe14d', 4, 3, 1, 1); R('#ffe14d', 11, 5, 1, 1); break;
+    case 'd': floor(); R('#00000030', 2, 14, 12, 2); R('#8a5a2a', 2, 2, 12, 13); R('#6a4220', 3, 7, 10, 1); R('#6a4220', 3, 11, 10, 1); R('#ffcc4d', 7, 4, 2, 2); R('#ffcc4d', 7, 8, 2, 2); R('#ffcc4d', 7, 12, 2, 2); break;
+    case 'V': floor(); R('#00000040', 2, 14, 12, 2); R('#3a4256', 2, 1, 12, 14); R('#5a6480', 3, 2, 10, 12); R('#d0d4e0', 6, 5, 4, 4); R('#222', 7, 6, 2, 2);
+      R((S.house && S.house.safe) ? '#5ff27a' : (Math.floor(f / 500) % 2 ? '#ff5d6c' : '#7a2a30'), 11, 3, 1, 1); R('#8a96b0', 11, 8, 1, 3); break;
+    case 'F': floor(); R('#00000030', 3, 14, 10, 2); R('#4a5674', 7, 8, 2, 7); R('#4a5674', 4, 13, 2, 2); R('#4a5674', 10, 13, 2, 2); R('#e8ecf6', 3, 3, 10, 4); R('#c9d2e8', 3, 6, 10, 1); R('#2ad0e0', 2, 3, 2, 4); R('#222', 12, 4, 2, 2); break;
+    default: floor();
+  }
+}
+// 밖에서 볼 때는 바위 지대로 보이게
+function roomOutside(R, h) { const v = ZONES.find(q => q.id === 1); R(v.g[0], 0, 0, 16, 16); R('#7a6a5e', 2, 6, 12, 8); R('#7a6a5e', 4, 4, 8, 11); R('#a8968a', 4, 6, 5, 3); R('#5a4a40', 3, 14, 11, 1); R('#665850', 9, 9, 3, 2); }
+
+function goRoom(r, enter) {
+  if (!r) return;
+  const [x, y] = enter ? r.inn : r.out;
+  W_.held = null; W_.moving = null; W_.x = x; W_.y = y; W_.px = x * TS; W_.py = y * TS; W_.dir = enter ? 'up' : 'down'; W_.trail = [{ x, y: enter ? y + 1 : y - 1 }];
+  S.pos = { x, y, dir: W_.dir }; save(); SND.play('open');
+  const scr = $('#scr'); if (scr) { const fd = document.createElement('div'); fd.className = 'fade'; scr.appendChild(fd); setTimeout(() => fd.remove(), 450); }
+  const z = zoneAt(y, x); W_.zone = z; showZone(z); updCry();
+  if (enter && r.id === 6 && !S.house.visited6) { S.house.visited6 = 1; save(); setTimeout(() => W_ && say('', ['🏠 집 안의 물건 앞에서 <b>A 버튼</b>을 누르면 조사할 수 있어요.', '아래쪽 <b>매트</b>를 밟으면 밖으로 나가요.']), 350); }
+}
+
+const SAFE_Q = [
+  () => { const n = pick([12, 18, 20, 24, 28, 30, 36, 40, 42, 45, 48, 50, 54, 60, 72, 84, 90, 96, 100]); return [`${n}의 약수의 개수`, ndiv(n)]; },
+  () => { const [g, a, b] = pairG([4, 6, 7, 8, 9, 12, 14, 15, 16, 18], [2, 6], 99); return [`${a}와(과) ${b}의 최대공약수`, g]; },
+  () => { let a, b; do { a = R(4, 18); b = R(4, 18); } while (a === b || lcm(a, b) > 99 || lcm(a, b) === Math.max(a, b)); return [`${a}와(과) ${b}의 최소공배수`, lcm(a, b)]; },
+  () => { const [p, e] = pick([[2, 5], [2, 6], [3, 4], [2, 4], [3, 3], [5, 2], [7, 2]]); return [`${p}<sup>x</sup> = ${p ** e}일 때 x`, e]; },
+  () => { const N = pick([20, 30, 40, 50]); let c = 0; for (let k = 2; k <= N; k++) if (isPrime(k)) c++; return [`1부터 ${N}까지 소수의 개수`, c]; },
+  () => { const n = pick([12, 18, 20, 27, 45, 48, 50, 75, 98]), f = factor(n), a = Object.keys(f).filter(p => f[p] % 2).reduce((v, p) => v * p, 1); return [`${n} × a가 제곱수가 되는 가장 작은 자연수 a`, a]; },
+];
+function safeQs() { return shuffle(SAFE_Q.slice()).slice(0, 3).map(g => g()); }
+function openSafe() {
+  const H = S.house; if (!H.sq) { H.sq = safeQs(); H.tries = 0; save(); }
+  const val = H.sq.map(() => [0, 0]);
+  const m = modal(`<h2>🔐 소수 박사의 수학 금고</h2><p style="text-align:center;font-size:14px;color:var(--sub)">세 문제의 답을 다이얼로 맞추세요! (두 자리 수, 한 자리면 앞을 0으로)</p>
+    ${H.sq.map((q, i) => `<div class="lockq"><div class="lq">${i + 1}. ${q[0]}</div>${[0, 1].map(d => `<div class="dial"><button data-i="${i}" data-d="${d}" data-s="1">▲</button><b id="dv${i}${d}">0</b><button data-i="${i}" data-d="${d}" data-s="-1">▼</button></div>`).join('')}</div>`).join('')}
+    <p class="jerr" id="sE" style="text-align:center">${H.tries ? `틀린 횟수 ${H.tries}/3` : ''}</p>
+    <div class="row2"><button class="btn sec" style="color:var(--ink);background:#eee;box-shadow:0 4px 0 #ccc" id="sX">닫기</button><button class="btn" id="sGo">🔓 열기</button></div>`);
+  m.querySelectorAll('.dial button').forEach(b => b.onclick = () => { const i = +b.dataset.i, d = +b.dataset.d; val[i][d] = (val[i][d] + +b.dataset.s + 10) % 10; m.querySelector(`#dv${i}${d}`).textContent = val[i][d]; SND.play('blip'); });
+  m.querySelector('#sX').onclick = () => m.remove();
+  m.querySelector('#sGo').onclick = () => {
+    const ok = H.sq.every((q, i) => val[i][0] * 10 + val[i][1] === q[1]);
+    if (!ok) {
+      H.tries++; SND.play('ng');
+      if (H.tries >= 3) { H.sq = null; H.tries = 0; save(); m.remove(); toast('🚨 3번 틀려서 금고가 문제를 바꿨어요! 다시 열어 보세요'); return; }
+      save(); m.querySelector('#sE').textContent = `❌ 비밀번호가 달라요! (틀린 횟수 ${H.tries}/3)`; m.querySelector('.card').classList.remove('shake'); void m.offsetWidth; m.querySelector('.card').classList.add('shake'); return;
+    }
+    H.safe = true; H.sq = null; S.coins += 300; let msg = '💰 코인 <b>300개</b>';
+    const leg = PETS.filter(p => p.r === '전설' && !S.pets.includes(p.id));
+    if (leg.length) { const p = pick(leg); S.pets.push(p.id); msg += `와 <b>[전설] ${p.e} ${p.n}</b>의 알`; if (S.pets.length >= 5) badge('p5'); } else { S.coins += 200; msg += '와 보너스 코인 <b>200개</b>'; }
+    badge('safe'); save(); m.remove(); SND.play('win'); const wc = $('#wcoin'); if (wc) wc.textContent = `💰 ${S.coins}`;
+    say('', ['🔓 철컥! 금고가 열렸다!', `안에서 ${msg}를 찾았다!`]); syncSoon();
+  };
+}
+
+// 조사할 수 있는 물건: 좌표 → { id, lines, reward }
+const SEARCH = {};
+function defS(keys, o) { for (const k of keys) SEARCH[k] = o; }
+defS(['34,41', '35,41'], { id: 'g_book', lines: ['📚 할머니의 책장이다. 「에라토스테네스의 체」라는 책이 꽂혀 있다.', '2의 배수, 3의 배수, 5의 배수…를 차례로 지우면 체에 걸러진 것처럼 <b>소수만 남는대.</b> 2000년도 더 된 방법이래!'], reward: 'hint' });
+defS(['37,41'], { id: 'g_win', lines: ['🪟 둥근 창밖으로 별이 반짝인다.', '저 멀리 공배수 혜성 고래가 헤엄치는 게 보인다…'], reward: 20 });
+defS(['39,41'], { id: 'g_photo', lines: ['🖼️ 가족사진이다. 어린 기지 대장님이 우주복을 입고 웃고 있다.', '사진 뒤에 메모가 있다: "2는 짝수 중에 유일한 소수!"'], reward: 20 });
+defS(['41,41'], { id: 'g_fridge', lines: ['🧊 우주 냉장고를 열었다. 별 모양 아이스크림이 들어 있다.', '아이스크림 막대에 동전이 붙어 있었다!'], reward: 40 });
+defS(['42,42', '42,43'], { id: 'g_bed', lines: ['🛏️ 폭신한 침대다. 이불을 들추니…', '반짝이는 동전이 떨어져 있었다!'], reward: 40 });
+defS(['37,43', '38,43'], { id: 'g_table', lines: ['🍪 식탁 위에 우주 쿠키 12개와 우유 18잔이 있다.', '할머니 쪽지: "손님들에게 똑같이 남김없이 나눠 주려면 최대 6명까지! (12와 18의 최대공약수)"'], reward: 'hint' });
+defS(['34,45'], { id: 'g_plant', lines: ['🌸 외계 식물 화분이다. 꽃잎이 5장, 7장, 11장… 전부 소수 개다!', '흙 속에서 동전을 찾았다.'], reward: 30 });
+defS(['41,45'], { id: 'g_drawer', special: 'note', lines: ['🗄️ 서랍장을 열었다. 털실, 안경닦이, 그리고…'], reward: 0 });
+defS(['34,48'], { id: 'l_book', special: 'glass', lines: ['📚 박사의 책장. 「소수는 끝이 없다」라는 책이 있다.', '아주 옛날 유클리드라는 수학자가 <b>소수가 무한히 많다</b>는 걸 증명했대.'], reward: 'hint' });
+defS(['35,48', '36,48', '37,48'], { id: 'l_board', lines: ['📝 칠판: <b>소인수분해</b><br>72 = 2³ × 3² · 약수의 개수 (3+1)×(2+1) = 12개', '📝 칠판: <b>최대공약수</b> = 공통 소인수, 작은 지수<br><b>최소공배수</b> = 모든 소인수, 큰 지수', '📝 칠판: (두 수의 곱) = (최대공약수) × (최소공배수)<br>예) 12 × 18 = 6 × 36 = 216'], reward: 'hint' });
+defS(['39,48'], { id: 'l_win', lines: ['🪟 연구실 창밖으로 소행성이 천천히 지나간다.'], reward: 20 });
+defS(['41,48', '42,48'], { id: 'l_book2', lines: ['📚 「메르센 소수」라는 책. 2<sup>n</sup> − 1 꼴의 소수래.', '3, 7, 31, 127… 지금까지 찾은 가장 큰 소수도 이런 꼴이고, 자릿수가 4천만 자리가 넘는대!'], reward: 30 });
+defS(['34,49'], { id: 'l_poster', lines: ['🖼️ 포스터: 「블랙홀 황제의 약점」', '"모든 수를 소인수로 쪼갤 줄 아는 대원 앞에서는 힘을 잃는다…"'], reward: 20 });
+defS(['36,50', '37,50'], { id: 'l_gear', lines: ['⚙️ 실험대 위에 톱니바퀴 장치가 있다. 톱니 12개짜리와 18개짜리가 맞물려 돈다.', '처음 맞물린 톱니가 다시 만나려면 톱니 36개(최소공배수)만큼 돌아야 한다. 작은 바퀴는 3바퀴!'], reward: 'hint' });
+defS(['34,52'], { id: 'l_drawer', lines: ['🗄️ 박사의 서랍. 계산 종이가 잔뜩… 그 사이에 동전이 있다!'], reward: 40 });
+defS(['42,52'], { id: 'l_scope', lines: ['🔭 커다란 망원경이다. 들여다보니 블랙홀 황제의 우주선이 보인다!', '렌즈 옆에 붙은 쪽지: "공배수 성운 오른쪽 위 끝이 우주선 입구"'], reward: 20 });
+const SEARCH_IDS = [...new Set(Object.values(SEARCH).map(o => o.id))];
+
+function searchObj(k) {
+  const o = SEARCH[k], H = S.house, first = !H.found.includes(o.id), pages = o.lines.slice();
+  if (o.special === 'note') {
+    if (!H.note) { H.note = true; pages.push('📜 <b>금고 비밀번호 쪽지</b>를 찾았다!', '쪽지: "금고 비밀번호 = 세 문제의 답. 소수 박사" … 박사 연구실 금고에 써 보자!'); }
+    else pages.push('이제 서랍에는 털실밖에 없다.');
+  }
+  if (o.special === 'glass' && H.q === 1 && !H.glass) { H.glass = true; pages.push('어? 책 사이에 <b>👓 할머니의 돋보기</b>가 끼어 있다! 할머니께 갖다 드리자.'); }
+  if (first) {
+    H.found.push(o.id);
+    if (o.reward === 'hint') { S.hints++; pages.push('💡 <b>힌트 두루마리</b>를 얻었다! (힌트 +1)'); }
+    else if (o.reward > 0) { S.coins += o.reward; pages.push(`💰 코인 <b>${o.reward}개</b>를 얻었다!`); }
+    if (SEARCH_IDS.every(id => H.found.includes(id))) { badge('home'); pages.push('🏠 집 안의 숨은 물건을 모두 찾았다!'); }
+    SND.play('coin'); const wc = $('#wcoin'); if (wc) wc.textContent = `💰 ${S.coins}`;
+  }
+  save(); say('', pages);
+}
+function grannyTalk() {
+  const H = S.house;
+  if (H.q === 0) { H.q = 1; save(); return ['어서 오렴, 대원님! 나는 대장의 엄마란다.', '그런데 큰일이야… 아끼는 <b>👓 돋보기</b>를 어디 뒀는지 모르겠구나.', '어제 <b>소수 박사 연구실</b>(파란 돔)에서 책을 읽었는데… 거기 두고 왔을까? 찾아 주면 고맙겠구나.']; }
+  if (H.q === 1 && !H.glass) return ['돋보기는 아마 소수 박사 연구실(파란 돔)에 있을 거야. 책을 읽다가 두고 왔거든.'];
+  if (H.q === 1 && H.glass) {
+    H.q = 3; S.hints += 3; S.coins += 100; badge('granny'); save(); syncSoon(); const wc = $('#wcoin'); if (wc) wc.textContent = `💰 ${S.coins}`;
+    return ['어머나, 내 돋보기! 정말 고맙구나!', '선물로 <b>💡 힌트 3개</b>와 <b>💰 코인 100개</b>를 주마.', '그리고 비밀 하나 알려 줄게. 박사가 금고 비밀번호 쪽지를 <b>우리 집 서랍장</b>에 맡겨 뒀단다. 호호.'];
+  }
+  return pick([['소인수분해할 땐 작은 소수부터 차례로 나누면 실수가 없단다.'], ['최대공약수는 공통인 것만, 최소공배수는 모두 다! 잊지 마렴.'], ['조심해서 다녀오렴. 블랙홀 황제는 아주 강하단다.']]);
+}
+function profTalk() {
+  const H = S.house;
+  if (H.safe) return ['금고를 열다니! 자네, 수학 실력이 대단하군.', '그 힘이면 블랙홀 황제도 이길 수 있을 거야.'];
+  if (!H.note) return ['나는 소수 박사라네. 저 <b>🔐 수학 금고</b>에 귀한 보물을 넣어 두었지.', '그런데 비밀번호 쪽지를 <b>별빛 할머니 댁</b>(주황 돔)에 맡겨 두고 왔지 뭔가. 허허.'];
+  return ['오, 쪽지를 찾았구먼! 금고 앞에서 A 버튼을 눌러 보게.', '세 문제의 답을 다이얼로 맞추면 열리지. 3번 틀리면 문제가 바뀌니 조심하게!'];
+}
+
 function drawHouseAt(ctx, h, sx, sy) {
   const w = h.w * TS, hh = h.h * TS, R = (c, a, b, ww, hh2) => { ctx.fillStyle = c; ctx.fillRect(sx + a, sy + b, ww, hh2); };
   R('#00000030', 2, hh - 2, w, 3);
