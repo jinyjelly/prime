@@ -1361,8 +1361,9 @@ function drawHouse2(g, h) { drawHouseAt(g, h, h.x * TS, h.y * TS); }
 // ---------- 그리기 (도트 그래픽) ----------
 function draw() {
   const cv = document.getElementById('cv'); if (!cv) return; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  const camX = Math.round(Math.max(0, Math.min(MW * TS - VW * TS, W_.px + TS / 2 - VW * TS / 2)));
-  const camY = Math.round(Math.max(0, Math.min(MH * TS - VH * TS, W_.py + TS / 2 - VH * TS / 2)));
+  let camX = Math.round(Math.max(0, Math.min(MW * TS - VW * TS, W_.px + TS / 2 - VW * TS / 2)));
+  let camY = Math.round(Math.max(0, Math.min(MH * TS - VH * TS, W_.py + TS / 2 - VH * TS / 2)));
+  { const rz = zoneAt(W_.y, W_.x); if (rz.indoor && rz.x0 >= 0) { camX = Math.round((rz.x0 + 5.5) * TS - VW * TS / 2); camY = Math.round((rz.y0 + 3) * TS - VH * TS / 2); } }
   const x0 = Math.floor(camX / TS), y0 = Math.floor(camY / TS);
   for (let y = y0; y <= y0 + VH && y < MH; y++) for (let x = x0; x <= x0 + VW && x < MW; x++) drawTile(ctx, x, y, x * TS - camX, y * TS - camY);
   for (const h of HOUSES) drawHouse(ctx, h, h.x * TS - camX, h.y * TS - camY);
