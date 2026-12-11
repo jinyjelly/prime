@@ -953,7 +953,7 @@ function tvRender() {
   rows.sort(sorters[TV.sort] || sorters.num);
   B.innerHTML = rows.map(r => { const cl = r.cleared || [];
     const prog = BOSSES.map(b => `<span class="bi ${cl.includes(b.id) ? 'on' : ''}" title="${b.name}">${['👽', '🤖', '🐋', '🌌'][b.id - 1]}</span>`).join('') + (r.clear ? ' <span title="인증서 받음">📜</span>' : '');
-    return `<tr><td>${esc(r.num || '')}</td><td class="L"><b>${esc(r.name || '')}</b></td><td>${r.lv || 1}</td><td class="pg">${prog}</td>${pctCell(r.ok || 0, r.total || 0)}${[1, 2, 3].map(u => pctCell(su(r, u).ok, su(r, u).t)).join('')}<td>${r.best || 0}</td><td>${r.crys || 0}/9</td><td>${r.trn || 0}/9</td><td>${r.dex || 0}/8</td><td>${r.explore || 0}%</td><td>${r.chests || 0}</td><td>${ago(r.ts)}</td></tr>`; }).join('');
+    return `<tr><td>${esc(r.num || '')}</td><td class="L"><b>${esc(r.name || '')}</b></td><td>${r.lv || 1}</td><td class="pg">${prog}</td>${pctCell(r.ok || 0, r.total || 0)}${[1, 2, 3].map(u => pctCell(su(r, u).ok, su(r, u).t)).join('')}<td>${r.best || 0}</td><td>${r.crys || 0}/15</td><td>${r.trn || 0}/9</td><td>${r.dex || 0}/8</td><td>${r.explore || 0}%</td><td>${r.chests || 0}</td><td>${ago(r.ts)}</td></tr>`; }).join('');
   $('#tvE').style.display = rows.length ? 'none' : '';
   const tot = rows.reduce((a, r) => [a[0] + (r.ok || 0), a[1] + (r.total || 0)], [0, 0]);
   $('#k1').textContent = rows.length; $('#k2').textContent = rows.filter(r => now - (r.ts || 0) < 120000).length;
