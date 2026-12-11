@@ -648,7 +648,7 @@ const BADGES = {
   b1: ['👽', '소인수분해 마스터', '소수 외계인 킹 격파'], b2: ['🤖', '최대공약수 마스터', '최대공약수 로봇 격파'], b3: ['🐋', '최소공배수 마스터', '공배수 혜성 고래 격파'],
   b4: ['🌌', '소인수 정복자', '블랙홀 황제 격파'], trainer: ['⚔️', '트레이너 킬러', '트레이너 5명 이기기'], rival: ['🔥', '라이벌 완승', '라이벌에게 3번 모두 이기기'], rare: ['✨', '희귀 헌터', '희귀 몬스터 잡기'], dex: ['📖', '도감 완성', '몬스터 도감 다 채우기'], c10: ['🔥', '콤보 장인', '10콤보 달성'], c20: ['⚡', '콤보 전설', '20콤보 달성'],
   nohit: ['🛡️', '무적', '피해 없이 보스 격파'], q100: ['📚', '백 문제 돌파', '정답 100개'], p5: ['🥚', '펫 수집가', '펫 5종 모으기'], lv10: ['⭐', '레벨 10', '레벨 10 달성'],
-  granny: ['👓', '친절한 이웃', '별빛 할머니의 돋보기 찾아 드리기'], safe: ['🔐', '금고 해커', '소수 박사의 금고 열기'], home: ['🏠', '집 탐험가', '집 안의 숨은 물건 모두 찾기'],
+  granny: ['👓', '친절한 이웃', '별빛 할머니의 돋보기 찾아 드리기'], safe: ['🔐', '금고 해커', '소수 박사의 금고 열기'], home: ['🏠', '집 탐험가', '여섯 집의 숨은 물건 모두 찾기'],
 };
 const CARDS = [
   { ic: '⚔️', n: '레이저 연필', d: '공격력 +5', f: () => S.atk += 5 },
@@ -982,7 +982,7 @@ async function showQR(pin) {
 }
 
 // ---------- 월드 맵 (걸어 다니는 모험) ----------
-const TS = 16, VW = 11, VH = 9, MAINW = 31, MW = 45, MH = 56, MAPV = 3;
+const TS = 16, VW = 11, VH = 9, MAINW = 31, MW = 57, MH = 56, MAPV = 4;
 const GATES = { 1: [25, 39], 2: [5, 25], 3: [25, 11], 4: [15, 3] };
 const SPAWN = { x: 15, y: 53, dir: 'up' };
 const ZONES = [
@@ -995,11 +995,17 @@ const CAVE = { id: 5, y0: 13, y1: 37, name: '💎 비밀의 얼음 혜성 동굴
 const ROOMS = [
   { id: 6, indoor: 1, unit: 0, name: '🏠 별빛 할머니 댁', x0: 33, y0: 40, door: [4, 50], out: [4, 51], inn: [38, 45], exit: [38, 46], g: ['#c8955a', '#a8743e'], wall: '#f6e6cc', wall2: '#e8d2b0' },
   { id: 7, indoor: 1, unit: 0, name: '🔭 소수 박사의 연구실', x0: 33, y0: 47, door: [25, 50], out: [25, 51], inn: [38, 52], exit: [38, 53], g: ['#c4cede', '#aebad0'], wall: '#d6e4f4', wall2: '#bccde4' },
+  { id: 10, indoor: 1, unit: 0, cz: 2, name: '⛏️ 소행성 광부의 오두막', x0: 45, y0: 40, door: [5, 34], out: [5, 35], inn: [50, 45], exit: [50, 46], g: ['#9a7a5a', '#86664a'], wall: '#d8c8b0', wall2: '#c4b498' },
+  { id: 11, indoor: 1, unit: 0, cz: 2, name: '📡 소행성 통신 기지', x0: 45, y0: 47, door: [24, 30], out: [24, 31], inn: [50, 52], exit: [50, 53], g: ['#b8c0d0', '#a4acbe'], wall: '#e0e8f4', wall2: '#c8d2e4' },
+  { id: 12, indoor: 1, unit: 0, cz: 3, name: '🌌 성운 관측소', x0: 33, y0: 2, door: [5, 16], out: [5, 17], inn: [38, 7], exit: [38, 8], g: ['#3a3460', '#342e58'], wall: '#cabef0', wall2: '#b4a8e0' },
+  { id: 13, indoor: 1, unit: 0, cz: 3, name: '🌱 우주 식물 온실', x0: 45, y0: 2, door: [23, 20], out: [23, 21], inn: [50, 7], exit: [50, 8], g: ['#8ac08a', '#7ab07a'], wall: '#dff4e0', wall2: '#c4e8c8' },
 ];
-const zoneAt = (y, x) => (x !== undefined && x >= 33 && y >= 40) ? (y <= 46 ? ROOMS[0] : ROOMS[1]) : (x !== undefined && x >= 34 && y >= 13 && y <= 37) ? CAVE : ZONES.find(z => y >= z.y0 && y <= z.y1);
-const HOUSES = [{ x: 2, y: 48, w: 5, h: 3, roof: '#ff8a5a' }, { x: 23, y: 48, w: 5, h: 3, roof: '#5ab0ff' }, { x: 12, y: 48, w: 4, h: 3, roof: '#b07aff' }];
+ROOMS[0].cz = 1; ROOMS[1].cz = 1;
+const VOIDZ = { id: 99, indoor: 1, unit: 0, name: '', x0: -99, y0: -99, g: ['#000', '#000'], wall: '#000', wall2: '#000' };
+const zoneAt = (y, x) => (x !== undefined && x >= 33 && (y >= 40 || y <= 10)) ? (ROOMS.find(r => x >= r.x0 && x <= r.x0 + 10 && y >= r.y0 && y <= r.y0 + 6) || VOIDZ) : (x !== undefined && x >= 34 && y >= 13 && y <= 37) ? CAVE : ZONES.find(z => y >= z.y0 && y <= z.y1);
+const HOUSES = [{ x: 2, y: 48, w: 5, h: 3, roof: '#ff8a5a' }, { x: 23, y: 48, w: 5, h: 3, roof: '#5ab0ff' }, { x: 12, y: 48, w: 4, h: 3, roof: '#b07aff' }, { x: 3, y: 14, w: 5, h: 3, roof: '#7a5cff' }, { x: 21, y: 18, w: 5, h: 3, roof: '#2ad0a0' }, { x: 3, y: 32, w: 5, h: 3, roof: '#c08a5a' }, { x: 22, y: 28, w: 5, h: 3, roof: '#e05a8a' }];
 const TXT = {
-  village: ['🚀 <b>별빛 기지</b>', '은하수 강의 왼쪽 다리를 건너 북쪽 평원으로 가면, 오른쪽 끝에서 소수 외계인 킹이 소행성대 입구를 지키고 있어요.', '⚠️ 보스들은 보호막에 싸여 있어요. 그 지역에 숨겨진 <b>💎 별빛 수정 3개</b>를 모아야 보호막이 풀려요.', '소행성대와 성운은 미로처럼 길이 얽혀 있어요. 막다른 길에는 보물상자가 숨어 있을지도!', '길을 잃으면 <b>START → 🗺️ 지도</b>를 열어 보세요.', '🏠 주황 돔과 파란 돔에는 들어가 볼 수 있어요. 집 안 물건을 <b>A 버튼</b>으로 조사해 보세요!'],
+  village: ['🚀 <b>별빛 기지</b>', '은하수 강의 왼쪽 다리를 건너 북쪽 평원으로 가면, 오른쪽 끝에서 소수 외계인 킹이 소행성대 입구를 지키고 있어요.', '⚠️ 보스들은 보호막에 싸여 있어요. 그 지역에 숨겨진 <b>💎 별빛 수정 5개</b>(바깥 3개 + 집 안 2개)를 모아야 보호막이 풀려요.', '소행성대와 성운은 미로처럼 길이 얽혀 있어요. 막다른 길에는 보물상자가 숨어 있을지도!', '길을 잃으면 <b>START → 🗺️ 지도</b>를 열어 보세요.', '🏠 주황 돔과 파란 돔에는 들어가 볼 수 있어요. 집 안 물건을 <b>A 버튼</b>으로 조사해 보세요!'],
   c1: ['📘 <b>소인수분해 안내판</b>', '소수: 약수가 1과 자기 자신뿐인 수 (2, 3, 5, 7, 11, …)<br>합성수: 약수가 3개 이상인 수 · 1은 둘 다 아님', '소인수분해: 자연수를 소인수만의 곱으로 나타내기<br>예) 72 = 2³ × 3²', '약수의 개수 = (지수 + 1)끼리의 곱<br>예) 2³ × 3² → (3 + 1) × (2 + 1) = 12개'],
   w1: ['⚠️ 이 앞 소행성대 입구를 <b>소수 외계인 킹</b>이 막고 있다!'],
   c2: ['📘 <b>최대공약수 안내판</b>', '공약수는 최대공약수의 약수!', '소인수분해로 구하기: <b>공통인</b> 소인수를 골라 지수가 <b>작은</b> 것끼리 곱하기<br>예) 2³ × 3, 2² × 3² × 5 → 2² × 3', '최대공약수가 1인 두 수 = 서로소<br>"똑같이 남김없이 · 될 수 있는 대로 많이/크게" → 최대공약수'],
@@ -1010,10 +1016,14 @@ const TXT = {
 };
 let SIGNS = {};
 const NPCS = [
-  { x: 13, y: 52, name: '기지 대장', look: { shirt: '#3a6ab0', hair: '#e8e8e8', style: 'cap', cap: '#f4f4f4' }, talk: () => [`어서 와, 대원 <b>${esc(S.name)}</b>!`, '요즘 북쪽 하늘에 소인수 몬스터들이 나타나 항로를 막고 있어.', '은하수 강을 건너 평원, 소행성대, 성운을 지나 블랙홀 황제의 우주선까지 가 줄 수 있겠니? 소행성대와 성운은 미로 같으니 조심하렴.', '보스들은 보호막에 싸여 있어. 지역마다 숨겨진 <b>💎 별빛 수정 3개</b>를 찾아야 싸울 수 있지. 수정은 <b>수정 수호 로봇</b>이 지키고 있어.', '🎮 <b>방향키</b>로 이동, <b>A</b>로 말 걸기·조사하기, <b>START</b>로 메뉴!<br>안내판을 조사하면 개념 정리를, 메뉴의 🗺️ 지도로 가 본 곳을 볼 수 있어.'] },
+  { x: 13, y: 52, name: '기지 대장', look: { shirt: '#3a6ab0', hair: '#e8e8e8', style: 'cap', cap: '#f4f4f4' }, talk: () => [`어서 와, 대원 <b>${esc(S.name)}</b>!`, '요즘 북쪽 하늘에 소인수 몬스터들이 나타나 항로를 막고 있어.', '은하수 강을 건너 평원, 소행성대, 성운을 지나 블랙홀 황제의 우주선까지 가 줄 수 있겠니? 소행성대와 성운은 미로 같으니 조심하렴.', '보스들은 보호막에 싸여 있어. 지역마다 숨겨진 <b>💎 별빛 수정 5개</b>(바깥 3개 + 집 안 2개)를 찾아야 싸울 수 있지. 수정은 <b>수정 수호 로봇</b>이 지키고 있어.', '🎮 <b>방향키</b>로 이동, <b>A</b>로 말 걸기·조사하기, <b>START</b>로 메뉴!<br>안내판을 조사하면 개념 정리를, 메뉴의 🗺️ 지도로 가 본 곳을 볼 수 있어.'] },
   { x: 25, y: 52, name: '펫 상인', look: { shirt: '#d08a2a', hair: '#5a3a1a' }, talk: () => ['우주 알 하나에 코인 100개! 어떤 펫이 나올까?'], act: () => petPage() },
   { x: 4, y: 52, name: '기록관', look: { shirt: '#4a7bd0', hair: '#2a2a2a', style: 'long' }, talk: () => ['틀린 문제는 전부 오답 노트에 기록해 두었어. 복습하고 출발하렴!'], act: () => notePage() },
   { x: 18, y: 50, name: '꼬마', look: { shirt: '#e05a8a', hair: '#3a2a1a', style: 'pig' }, talk: () => ['주황 돔은 <b>별빛 할머니 댁</b>, 파란 돔은 <b>소수 박사 연구실</b>이야. 문 앞에서 ▲ 누르면 들어갈 수 있어!', '은하수 강은 건널 수 없어! <b>왼쪽 다리</b>로 건너야 해.', '평원 풀숲이랑 기지 구석에서 뭔가 반짝이는 걸 봤어! 그게 수정인가?', '진한 풀숲에 들어가면 야생 몬스터가 튀어나와. 잡으면 경험치랑 코인을 줘!'] },
+  { x: 51, y: 43, name: '광부 할아버지', look: { shirt: '#a86a3a', hair: '#e8e8e8', style: 'cap', cap: '#ffcc4d' }, talk: () => ['허허, 소행성대까지 왔구먼! 내 오두막 안쪽에도 <b>별빛 수정</b>이 하나 있다네.', '광석을 쪼갤 때처럼 수도 더 쪼갤 수 없을 때까지 쪼개 보게. 60 = 2² × 3 × 5!', '소인수분해를 하면 약수의 개수도 금방 구하지. 지수에 1씩 더해서 곱하면 돼.'] },
+  { x: 52, y: 50, name: '통신 대원', look: { shirt: '#3a6ab0', hair: '#222', style: 'short' }, talk: () => ['삐빅! 통신 기지에 온 걸 환영해. 우리 기지에도 수정이 하나 숨어 있어!', '신호 A는 12초마다, 신호 B는 18초마다 울려. 둘이 다시 동시에 울리는 건 최소공배수 36초 뒤!'] },
+  { x: 36, y: 5, name: '관측소장', look: { shirt: '#7a5cff', hair: '#8a5a2b', style: 'long' }, talk: () => ['성운 관측소에 어서 와. 망원경 옆 구석에 별빛 수정이 있지!', '별 24개와 36개를 남김없이 똑같이 나누어 별자리를 만들면, 가장 많이 만들 수 있는 별자리 수는 최대공약수 12개야.'] },
+  { x: 50, y: 5, name: '온실지기', look: { shirt: '#3aa060', hair: '#5a3a1a', style: 'pig' }, talk: () => ['쉿, 우주 식물들이 자고 있어. 온실 구석에 수정이 있으니 살금살금 가져가!', '이 식물은 꽃잎이 소수 개만 피어. 2, 3, 5, 7, 11, 13… 1은 소수가 아니야!'] },
   { x: 35, y: 43, name: '별빛 할머니', look: { shirt: '#b0508a', hair: '#f0f0f0', style: 'long' }, talk: () => grannyTalk() },
   { x: 39, y: 50, name: '소수 박사', look: { shirt: '#f4f4f4', hair: '#8a8a8a', style: 'spiky' }, talk: () => profTalk() },
   { x: 15, y: 32, name: '소행성 광부', look: { shirt: '#c07a2a', hair: '#3a2a1a', style: 'cap', cap: '#f0c020' }, talk: () => ['여긴 소행성이 빽빽해서 다들 길을 잃지.', '광석 48개, 보석 36개를 똑같이 남김없이 상자에 나눠 담으려면? 최대공약수 12상자야!', '로봇은 소행성대 왼쪽 위 끝에 있어.', '아, 그리고… 소행성대 <b>오른쪽 아래 맨 끝</b>에 가끔 반짝이는 이상한 바위가 있어. 그 뒤로 비밀 동굴이 있다는 소문이…', '동굴에는 황금 외계인 같은 희귀 몬스터가 산다더라!'] },
@@ -1036,7 +1046,8 @@ function buildMap() {
   const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   SIGNS = {}; const sign = (x, y, key) => { set(x, y, 'S'); SIGNS[x + ',' + y] = TXT[key]; };
   // ---- 미로 (소행성대·성운) ----
-  function maze(yTop, wall, inX, inY, outX, outY, clear) {
+  function maze(yTop, wall, inX, inY, outX, outY, clear, hs = []) {
+    const inH = (x, y) => hs.some(h => x >= h.x - 1 && x <= h.x + 5 && y >= h.y - 1 && y <= h.y + 3);
     rect(1, yTop, MAINW - 2, 13, wall);
     const cy0 = yTop + 1, nx = 15, ny = 6, seen = new Set(), key = (i, j) => i + ',' + j, P = (i, j) => [1 + 2 * i, cy0 + 2 * j];
     const st = [[0, ny - 1]]; seen.add(key(0, ny - 1)); set(...P(0, ny - 1), '.');
@@ -1049,6 +1060,7 @@ function buildMap() {
     // 길을 몇 군데 더 뚫어 순환로 만들기 (덜 답답하게)
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [x, y] = P(i, j); if (i < nx - 1 && g[y][x + 1] === wall && rnd() < .09) set(x + 1, y, '.'); if (j < ny - 1 && g[y + 1][x] === wall && rnd() < .09) set(x, y + 1, '.'); }
     rect(clear[0], clear[1], 5, 3, '.');
+    for (const h of hs) rect(h.x - 1, h.y - 1, 7, 5, '.');
     set(inX, inY, '.'); set(outX, outY, '.');
     // 풀숲 패치
     const open = []; for (let y = yTop; y < yTop + 13; y++) for (let x = 1; x < MAINW - 1; x++) if (g[y][x] === '.') open.push([x, y]);
@@ -1056,12 +1068,12 @@ function buildMap() {
     // 막다른 길에 보물상자
     const dead = [];
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [x, y] = P(i, j); if (Math.abs(x - inX) + Math.abs(y - inY) < 3 || Math.abs(x - outX) + Math.abs(y - outY) < 3) continue;
-      const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => g[y + b][x + a] !== wall).length; if (n === 1) dead.push([x, y]); }
+      if (inH(x, y)) continue; const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => g[y + b][x + a] !== wall).length; if (n === 1) dead.push([x, y]); }
     const dd = shuf(dead.filter(([x, y]) => !(x === 29 && y === 37)));
     dd.slice(0, 3).forEach(([x, y]) => set(x, y, 'X'));
     // 별빛 수정 3개: 남은 막다른 길 → 부족하면 입구에서 먼 길
     let ks = dd.slice(3, 6);
-    if (ks.length < 3) { const far = shuf(open.filter(([x, y]) => g[y][x] !== 'X' && Math.abs(x - inX) + Math.abs(y - inY) > 12 && Math.abs(x - outX) + Math.abs(y - outY) > 4 && !(x === 29 && y === 37) && !(Math.abs(x - 15) <= 2 && Math.abs(y - (clear[1] + 1)) <= 1))); ks = ks.concat(far.slice(0, 3 - ks.length)); }
+    if (ks.length < 3) { const isO = (x, y) => g[y] && '.,'.includes(g[y][x]); const cuts = (x, y) => { const keep = g[y][x]; g[y][x] = wall; let tot = 0, st0 = null; for (let yy = yTop; yy < yTop + 13; yy++) for (let xx = 1; xx < MAINW - 1; xx++) if (isO(xx, yy)) { tot++; if (!st0) st0 = [xx, yy]; } const sn = new Set([st0.join()]), qq = [st0]; while (qq.length) { const [a, b] = qq.pop(); for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const na = a + da, nb = b + db; if (nb < yTop || nb >= yTop + 13 || !isO(na, nb) || sn.has(na + ',' + nb)) continue; sn.add(na + ',' + nb); qq.push([na, nb]); } } g[y][x] = keep; return sn.size !== tot; }; const nearXK = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => g[y + b] && 'XK'.includes(g[y + b][x + a])); const far = shuf(open.filter(([x, y]) => g[y][x] !== 'X' && !inH(x, y) && !nearXK(x, y) && Math.abs(x - inX) + Math.abs(y - inY) > 12 && Math.abs(x - outX) + Math.abs(y - outY) > 4 && !(x === 29 && y === 37) && !(Math.abs(x - 15) <= 2 && Math.abs(y - (clear[1] + 1)) <= 1))); for (const c of far) { if (ks.length >= 3) break; if (!cuts(...c)) { ks.push(c); g[c[1]][c[0]] = 'K'; } } if (ks.length < 3) { const niche = shuf([]); for (let yy = yTop; yy <= yTop + 12; yy++) for (let xx = 1; xx < MAINW - 1; xx++) { if (g[yy][xx] !== wall || inH(xx, yy) || nearXK(xx, yy) || Math.abs(xx - inX) + Math.abs(yy - inY) < 8 || [[4, 24], [24, 12], [24, 38], [6, 26], [outX, outY]].some(([sx, sy]) => Math.abs(sx - xx) + Math.abs(sy - yy) < 3)) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => yy + b > yTop && yy + b < yTop + 12 && xx + a > 0 && xx + a < MAINW - 1 && isO(xx + a, yy + b)).length === 1) niche.push([xx, yy]); } for (const c of shuf(niche)) { if (ks.length >= 3) break; if (nearXK(...c)) continue; ks.push(c); g[c[1]][c[0]] = 'K'; } } }
     ks.forEach(([x, y]) => set(x, y, 'K'));
   }
   // ---- 황제의 우주선 (좌우를 바꾼 배치) ----
@@ -1071,8 +1083,8 @@ function buildMap() {
   rect(23, 2, 5, 4, 'c'); set(25, 2, 'X'); set(23, 5, 'P'); set(27, 5, 'P');
   sign(24, 9, 'c4');
   // ---- 성운 (y 12~24, 벽: 수정 덩굴), 소행성대 (y 26~38, 벽: 바위) ----
-  maze(12, 'T', 5, 24, 25, 12, [13, 17]);
-  maze(26, 'r', 25, 38, 5, 26, [13, 31]);
+  maze(12, 'T', 5, 24, 25, 12, [13, 17], HOUSES.filter(h => h.y >= 12 && h.y <= 24));
+  maze(26, 'r', 25, 38, 5, 26, [13, 31], HOUSES.filter(h => h.y >= 26 && h.y <= 38));
   sign(4, 24, 'c3'); sign(24, 12, 'w3'); sign(24, 38, 'c2'); sign(6, 26, 'w2');
   // ---- 평원·별빛 기지 (y 40~54) ----
   rect(1, 40, MAINW - 2, 15, '.');
@@ -1107,10 +1119,15 @@ function buildMap() {
   }
   for (let x = 31; x <= 34; x++) set(x, 37, 'q'); set(35, 37, 'v'); set(30, 37, 'Q');
   // ---- 집 안 (지도 오른쪽 아래 빈 곳에 방 두 개) ----
-  rect(33, 40, MW - 33, MH - 40, '0');
+  rect(33, 40, MW - 33, MH - 40, '0'); rect(33, 0, MW - 33, 11, '0');
   for (const r of ROOMS) { rect(r.x0, r.y0, 11, 7, 'Y'); rect(r.x0 + 1, r.y0 + 2, 9, 4, 'o'); set(r.exit[0], r.exit[1], 'E'); set(r.door[0], r.door[1], 'D'); }
   set(34, 41, 'k'); set(35, 41, 'k'); set(37, 41, 'n'); set(39, 41, 'p'); set(41, 41, 'U'); set(42, 42, 'z'); set(42, 43, 'z'); set(37, 43, 'J'); set(38, 43, 'J'); set(34, 45, 'j'); set(41, 45, 'd');
-  set(34, 48, 'k'); set(35, 48, 'G'); set(36, 48, 'G'); set(37, 48, 'G'); set(39, 48, 'n'); set(41, 48, 'k'); set(42, 48, 'k'); set(34, 49, 'p'); set(36, 50, 'J'); set(37, 50, 'J'); set(42, 50, 'V'); set(34, 52, 'd'); set(42, 52, 'F');
+  set(34, 48, 'k'); set(35, 48, 'G'); set(36, 48, 'G'); set(37, 48, 'G'); set(39, 48, 'n'); set(41, 48, 'k'); set(42, 48, 'k'); set(40, 48, 'p'); set(36, 50, 'J'); set(37, 50, 'J'); set(42, 50, 'V'); set(34, 52, 'd'); set(42, 52, 'F');
+  set(42, 44, 'K'); set(42, 51, 'K');
+  set(46, 41, 'k'); set(48, 41, 'n'); set(50, 41, 'p'); set(52, 41, 'U'); set(54, 41, 'k'); set(48, 43, 'J'); set(49, 43, 'J'); set(46, 45, 'j'); set(54, 45, 'd'); set(54, 43, 'K');
+  set(46, 48, 'G'); set(47, 48, 'G'); set(48, 48, 'G'); set(50, 48, 'n'); set(52, 48, 'k'); set(53, 48, 'k'); set(54, 48, 'k'); set(49, 50, 'J'); set(50, 50, 'J'); set(54, 52, 'F'); set(46, 52, 'd'); set(46, 50, 'K');
+  set(34, 3, 'n'); set(35, 3, 'n'); set(37, 3, 'p'); set(39, 3, 'n'); set(40, 3, 'n'); set(42, 3, 'k'); set(42, 5, 'F'); set(37, 5, 'J'); set(38, 5, 'J'); set(34, 7, 'j'); set(40, 7, 'd'); set(42, 7, 'K');
+  set(46, 3, 'n'); set(47, 3, 'n'); set(48, 3, 'n'); set(50, 3, 'p'); set(52, 3, 'n'); set(53, 3, 'n'); set(54, 3, 'n'); set(46, 5, 'j'); set(48, 5, 'j'); set(52, 5, 'j'); set(54, 5, 'j'); set(46, 7, 'd'); set(54, 7, 'K');
   for (const id in GATES) { const [x, y] = GATES[id]; set(x, y, id == 4 ? '=' : '.'); }
   for (const n of NPCS) set(n.x, n.y, g[n.y][n.x] === '=' ? '=' : g[n.y][n.x] === 'o' ? 'o' : '.');
   TRAINERS = pickTrainers(g, rnd);
@@ -1147,7 +1164,7 @@ function pickTrainers(g, rnd) {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (blockedT(x, y)) continue;
       if (Object.values(GATES).some(([gx, gy]) => Math.abs(gx - x) + Math.abs(gy - y) < 4)) continue;
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const t = g[y + b] && g[y + b][x + a]; return t && 'SXKQb'.includes(t); })) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const t = g[y + b] && g[y + b][x + a]; return t && 'SXKQbDH'.includes(t); })) continue;
       if (NPCS.some(n => Math.abs(n.x - x) + Math.abs(n.y - y) < 3)) continue;
       const ds = dirs.filter(d => { const [a, b] = DIRS[d]; for (let k = 1; k <= 3; k++) if (blockedT(x + a * k, y + b * k)) return false; return true; });
       if (ds.length) cand.push([x, y, ds[Math.floor(rnd() * ds.length)]]);
@@ -1296,11 +1313,13 @@ function startWild(kind, opt = {}) {
     exp: m.elite ? 40 : rare === 2 ? 90 : rare ? 50 : 14 + unit * 4, coins: m.elite ? 40 : rare === 2 ? 150 : rare ? 70 : 10 + unit * 4,
     intro: m.elite ? '💎 수정을 지키는 수호 로봇이 깨어났다!' : rare ? `✨ 희귀 몬스터 ${m.name}${josa(m.name, '이', '가')} 나타났다!` : `앗! ${m.name}${josa(m.name, '이', '가')} 튀어나왔다!` });
 }
-const crystalsIn = zid => (S.crystals || []).filter(k => { const [x, y] = k.split(',').map(Number); return zoneAt(y, x).id === zid; }).length;
-function updCry() { const el = $('#wcry'); if (!el || !W_) return; const z = zoneAt(W_.y, W_.x); if (z.id >= 1 && z.id <= 3 && !S.cleared[z.id]) { el.textContent = `💎 ${crystalsIn(z.id)}/3`; el.style.display = ''; } else el.style.display = 'none'; }
+const czOf = (y, x) => { const z = zoneAt(y, x); return z.cz || z.id; };
+const NEED = 5;
+const crystalsIn = zid => (S.crystals || []).filter(k => { const [x, y] = k.split(',').map(Number); return czOf(y, x) === zid; }).length;
+function updCry() { const el = $('#wcry'); if (!el || !W_) return; const zz = zoneAt(W_.y, W_.x), z = { id: zz.cz || zz.id }; if (z.id >= 1 && z.id <= 3 && !S.cleared[z.id]) { el.textContent = `💎 ${crystalsIn(z.id)}/${NEED}`; el.style.display = ''; } else el.style.display = 'none'; }
 function crystalTalk(x, y) {
   const k = x + ',' + y; if (S.crystals.includes(k)) return say('', ['텅 빈 받침대다. 수정은 이미 가져갔다.']);
-  say('', ['💎 받침대 위에서 <b>별빛 수정</b>이 빛나고 있다!', '앗, <b>수정 수호 로봇</b>이 깨어났다!'], () => { const z = zoneAt(y, x); W_.dlg = { pages: [] }; $('#scr').classList.add('enc'); SND.stop(); SND.play('enc'); setTimeout(() => startWild('guard', { unit: z.unit, crystal: k }), 750); });
+  say('', ['💎 받침대 위에서 <b>별빛 수정</b>이 빛나고 있다!', '앗, <b>수정 수호 로봇</b>이 깨어났다!'], () => { const z = zoneAt(y, x); W_.dlg = { pages: [] }; $('#scr').classList.add('enc'); SND.stop(); SND.play('enc'); setTimeout(() => startWild('guard', { unit: z.unit || (ZONES.find(q => q.id === z.cz) || {}).unit || 1, crystal: k }), 750); });
 }
 function press(k) {
   if (!W_ || !document.getElementById('cv')) return;
@@ -1323,7 +1342,7 @@ function say(who, pages, then) { SND.play('talk'); W_.held = null; W_.dlg = { pa
 function showPage() { const d = W_.dlg, w = $('#dwho'); $('#dlg').hidden = false; w.textContent = d.who || ''; w.style.display = d.who ? '' : 'none'; $('#dtx').innerHTML = d.pages[0]; }
 function advance() { SND.play('talk'); const d = W_.dlg; d.pages.shift(); if (d.pages.length) return showPage(); W_.dlg = null; $('#dlg').hidden = true; if (d.then) d.then(); }
 function bossTalk(b) {
-  if (b.id <= 3 && crystalsIn(b.id) < 3) return say(b.name, [`“${b.intro}”`, `🔒 ${b.name}${josa(b.name, '은', '는')} 보호막에 싸여 있어서 공격할 수 없다!`, `이 지역에 숨겨진 <b>💎 별빛 수정 3개</b>를 모아 와야 보호막이 풀려. (지금 <b>${crystalsIn(b.id)}/3</b>)`, '수정은 미로나 평원 구석에서 반짝이고 있어. 길을 잃으면 START → 🗺️ 지도!']);
+  if (b.id <= 3 && crystalsIn(b.id) < NEED) return say(b.name, [`“${b.intro}”`, `🔒 ${b.name}${josa(b.name, '은', '는')} 보호막에 싸여 있어서 공격할 수 없다!`, `이 지역에 숨겨진 <b>💎 별빛 수정 5개</b>(바깥 3개 + 집 안 2개)를 모아 와야 보호막이 풀려. (지금 <b>${crystalsIn(b.id)}/${NEED}</b>)`, '수정은 미로나 평원 구석에서 반짝이고 있어. 길을 잃으면 START → 🗺️ 지도!']);
   say(b.name, [`“${b.intro}”`], async () => { if (await ask(`<b>${b.name}</b>에게 도전할까요?<br><span style="font-size:13px;color:var(--sub)">${b.d} · HP ${b.hp}</span>`, '⚔️ 도전!', '나중에')) battle(b); });
 }
 
@@ -1371,7 +1390,7 @@ function draw() {
   const meZ = zoneAt(W_.y, W_.x);
   for (const n of NPCS) if (meZ.indoor ? zoneAt(n.y, n.x) === meZ : !zoneAt(n.y, n.x).indoor) ents.push({ y: n.y * TS, f: () => person(ctx, n.x * TS - camX, n.y * TS - camY, n.look, 'down', 0) });
   for (const b of BOSSES) if (!S.cleared[b.id]) { const [bx, by] = GATES[b.id]; ents.push({ y: by * TS, f: () => { const bob = Math.round(Math.sin(W_.frame / 280 + b.id) * 1.5); ctx.imageSmoothingEnabled = true; ctx.drawImage(svgImg(b.svg), bx * TS - camX - 10, by * TS - camY - 18 + bob, 36, 33); ctx.imageSmoothingEnabled = false;
-      if (b.id <= 3 && crystalsIn(b.id) < 3) { const a = .35 + .2 * Math.sin(W_.frame / 300); ctx.strokeStyle = `rgba(190,120,255,${a + .3})`; ctx.fillStyle = `rgba(170,110,255,${a * .5})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx * TS - camX + 8, by * TS - camY - 2, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } } }); }
+      if (b.id <= 3 && crystalsIn(b.id) < NEED) { const a = .35 + .2 * Math.sin(W_.frame / 300); ctx.strokeStyle = `rgba(190,120,255,${a + .3})`; ctx.fillStyle = `rgba(170,110,255,${a * .5})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx * TS - camX + 8, by * TS - camY - 2, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } } }); }
   const now = performance.now();
   const bubble = (sx, sy) => { ctx.fillStyle = '#fff'; ctx.fillRect(sx + 4, sy - 13, 9, 11); ctx.fillStyle = '#222'; ctx.fillRect(sx + 4, sy - 13, 9, 1); ctx.fillRect(sx + 4, sy - 3, 9, 1); ctx.fillRect(sx + 3, sy - 12, 1, 9); ctx.fillRect(sx + 13, sy - 12, 1, 9); ctx.fillStyle = '#e0233a'; ctx.fillRect(sx + 7, sy - 11, 3, 5); ctx.fillRect(sx + 7, sy - 5, 3, 2); };
   const entPos = e => { if (!e.mv) return [e.x * TS, e.y * TS]; const k = Math.min(1, (now - e.mv.t0) / 170); return [(e.mv.fx + (e.x - e.mv.fx) * k) * TS, (e.mv.fy + (e.y - e.mv.fy) * k) * TS]; };
@@ -1461,6 +1480,10 @@ function drawIndoor(R, t, x, y, z, h) {
     case 'V': floor(); R('#00000040', 2, 14, 12, 2); R('#3a4256', 2, 1, 12, 14); R('#5a6480', 3, 2, 10, 12); R('#d0d4e0', 6, 5, 4, 4); R('#222', 7, 6, 2, 2);
       R((S.house && S.house.safe) ? '#5ff27a' : (Math.floor(f / 500) % 2 ? '#ff5d6c' : '#7a2a30'), 11, 3, 1, 1); R('#8a96b0', 11, 8, 1, 3); break;
     case 'F': floor(); R('#00000030', 3, 14, 10, 2); R('#4a5674', 7, 8, 2, 7); R('#4a5674', 4, 13, 2, 2); R('#4a5674', 10, 13, 2, 2); R('#e8ecf6', 3, 3, 10, 4); R('#c9d2e8', 3, 6, 10, 1); R('#2ad0e0', 2, 3, 2, 4); R('#222', 12, 4, 2, 2); break;
+    case 'K': { floor(); const got = S.crystals && S.crystals.includes(x + ',' + y), c = { 1: '#5cf09a', 2: '#7aa8ff', 3: '#ffad5c' }[z.cz] || '#c08cff';
+      R('#00000035', 3, 14, 10, 2); R('#8a8aa2', 4, 11, 8, 3); R('#6a6a82', 3, 13, 10, 2);
+      if (!got) { const b = Math.round(Math.sin(f / 250 + x)); R(c + '50', 3, b, 10, 11); R(c, 7, 1 + b, 2, 1); R(c, 6, 2 + b, 4, 1); R(c, 5, 3 + b, 6, 4); R(c, 6, 7 + b, 4, 1); R(c, 7, 8 + b, 2, 1); R('#ffffff', 6, 3 + b, 1, 2); }
+      break; }
     default: floor();
   }
 }
@@ -1525,10 +1548,35 @@ defS(['34,48'], { id: 'l_book', special: 'glass', lines: ['📚 박사의 책장
 defS(['35,48', '36,48', '37,48'], { id: 'l_board', lines: ['📝 칠판: <b>소인수분해</b><br>72 = 2³ × 3² · 약수의 개수 (3+1)×(2+1) = 12개', '📝 칠판: <b>최대공약수</b> = 공통 소인수, 작은 지수<br><b>최소공배수</b> = 모든 소인수, 큰 지수', '📝 칠판: (두 수의 곱) = (최대공약수) × (최소공배수)<br>예) 12 × 18 = 6 × 36 = 216'], reward: 'hint' });
 defS(['39,48'], { id: 'l_win', lines: ['🪟 연구실 창밖으로 소행성이 천천히 지나간다.'], reward: 20 });
 defS(['41,48', '42,48'], { id: 'l_book2', lines: ['📚 「메르센 소수」라는 책. 2<sup>n</sup> − 1 꼴의 소수래.', '3, 7, 31, 127… 지금까지 찾은 가장 큰 소수도 이런 꼴이고, 자릿수가 4천만 자리가 넘는대!'], reward: 30 });
-defS(['34,49'], { id: 'l_poster', lines: ['🖼️ 포스터: 「블랙홀 황제의 약점」', '"모든 수를 소인수로 쪼갤 줄 아는 대원 앞에서는 힘을 잃는다…"'], reward: 20 });
+defS(['40,48'], { id: 'l_poster', lines: ['🖼️ 포스터: 「블랙홀 황제의 약점」', '"모든 수를 소인수로 쪼갤 줄 아는 대원 앞에서는 힘을 잃는다…"'], reward: 20 });
 defS(['36,50', '37,50'], { id: 'l_gear', lines: ['⚙️ 실험대 위에 톱니바퀴 장치가 있다. 톱니 12개짜리와 18개짜리가 맞물려 돈다.', '처음 맞물린 톱니가 다시 만나려면 톱니 36개(최소공배수)만큼 돌아야 한다. 작은 바퀴는 3바퀴!'], reward: 'hint' });
 defS(['34,52'], { id: 'l_drawer', lines: ['🗄️ 박사의 서랍. 계산 종이가 잔뜩… 그 사이에 동전이 있다!'], reward: 40 });
 defS(['42,52'], { id: 'l_scope', lines: ['🔭 커다란 망원경이다. 들여다보니 블랙홀 황제의 우주선이 보인다!', '렌즈 옆에 붙은 쪽지: "공배수 성운 오른쪽 위 끝이 우주선 입구"'], reward: 20 });
+defS(['46,41', '54,41'], { id: 'm_shelf', lines: ['⛏️ 곡괭이 선반. 손잡이에 새겨진 글: "광석도 수도 더 쪼갤 수 없을 때까지!"', '쪼갤 수 없는 수, 즉 소수만 남을 때까지 나누는 것이 <b>소인수분해</b>!'], reward: 'hint' });
+defS(['48,41'], { id: 'm_win', lines: ['🪟 창밖으로 소행성 조각들이 둥둥 떠다닌다.'], reward: 20 });
+defS(['50,41'], { id: 'm_photo', lines: ['🖼️ 광부 할아버지가 커다란 광석 앞에서 웃고 있는 사진.', '광석에 분필로 쓴 글: "90 = 2 × 3² × 5"'], reward: 20 });
+defS(['52,41'], { id: 'm_fridge', lines: ['🧊 광부의 도시락 보관함. 주먹밥 사이에 동전이 끼어 있다!'], reward: 30 });
+defS(['48,43', '49,43'], { id: 'm_table', lines: ['🪨 광석 분류대. 무게가 2 kg, 3 kg, 5 kg, 7 kg인 광석만 따로 모아 놓았다.', '"1과 자기 자신만으로 나누어떨어지는 수 = 소수"라는 메모와 동전!'], reward: 40 });
+defS(['46,45'], { id: 'm_plant', lines: ['🌵 우주 선인장. 가시 사이에서 동전을 찾았다!'], reward: 20 });
+defS(['54,45'], { id: 'm_drawer', lines: ['🗄️ 연장 서랍. 망치와 끌, 그리고 동전!'], reward: 30 });
+defS(['46,48', '47,48', '48,48'], { id: 'c_board', lines: ['📝 통신 일지: 신호 A 4초, 신호 B 6초, 신호 C 10초마다 반짝임.', '세 신호가 다시 동시에 반짝이는 시간 = 4, 6, 10의 최소공배수 60초!'], reward: 'hint' });
+defS(['50,48'], { id: 'c_win', lines: ['🪟 창밖으로 안테나가 별빛을 받아 반짝인다.'], reward: 20 });
+defS(['52,48', '53,48', '54,48'], { id: 'c_shelf', lines: ['📚 통신 매뉴얼: "두 수의 곱 = 최대공약수 × 최소공배수" (예: 12 × 18 = 6 × 36)'], reward: 30 });
+defS(['49,50', '50,50'], { id: 'c_desk', lines: ['🎧 통신 책상. 헤드폰에서 "삐-삐-삐" 소리가 2초, 3초 간격으로 들린다.', '책상 밑에 떨어진 동전을 주웠다!'], reward: 40 });
+defS(['46,52'], { id: 'c_drawer', lines: ['🗄️ 부품 서랍. 나사와 전선, 그리고 동전!'], reward: 30 });
+defS(['54,52'], { id: 'c_dish', lines: ['📡 작은 위성 안테나 모형. 받침대 아래에 동전이 있다!'], reward: 20 });
+defS(['34,3', '35,3', '39,3', '40,3'], { id: 'o_win', lines: ['🪟 커다란 창밖으로 보랏빛 성운이 소용돌이친다.'], reward: 20 });
+defS(['37,3'], { id: 'o_photo', lines: ['🖼️ 별자리 그림: 별 18개와 24개로 똑같은 별자리를 남김없이 만들면, 별자리는 최대 6개!', '18과 24의 최대공약수 = 6'], reward: 'hint' });
+defS(['42,3'], { id: 'o_shelf', lines: ['📚 「약수와 배수의 별자리」. 최대공약수가 1인 두 수를 <b>서로소</b>라고 한대. 8과 15처럼!'], reward: 30 });
+defS(['42,5'], { id: 'o_scope', lines: ['🔭 성운 망원경. 들여다보니 황제의 우주선 꼭대기가 보인다!', '망원경 받침대 옆에서 동전을 찾았다!'], reward: 40 });
+defS(['37,5', '38,5'], { id: 'o_table', lines: ['🗺️ 별 지도 탁자. "공약수는 최대공약수의 약수, 공배수는 최소공배수의 배수"라고 적혀 있다.'], reward: 'hint' });
+defS(['34,7'], { id: 'o_plant', lines: ['🪴 별빛 화분. 흙 위에 동전이 있다!'], reward: 20 });
+defS(['40,7'], { id: 'o_drawer', lines: ['🗄️ 관측 기록 서랍. 기록지 사이에 동전이 있다!'], reward: 30 });
+defS(['46,3', '47,3', '48,3', '52,3', '53,3', '54,3'], { id: 'v_win', lines: ['🪟 유리 온실 너머로 별이 쏟아진다.'], reward: 20 });
+defS(['50,3'], { id: 'v_photo', lines: ['🖼️ 온실지기의 관찰 일기: "이 꽃은 해마다 꽃잎이 2장, 3장, 5장, 7장… 소수 개로만 핀다."'], reward: 20 });
+defS(['46,5', '48,5'], { id: 'v_plant1', lines: ['🌱 우주 새싹. 잎이 2장, 4장, 8장, 16장… 2의 거듭제곱으로 늘어난다! 2⁴ = 16', '화분 옆에서 동전을 찾았다!'], reward: 30 });
+defS(['52,5', '54,5'], { id: 'v_plant2', lines: ['🌸 소수 꽃. 꽃잎이 13장이다. 13은 1과 13으로만 나누어떨어지는 소수!'], reward: 'hint' });
+defS(['46,7'], { id: 'v_drawer', lines: ['🗄️ 씨앗 서랍. 씨앗 봉투 사이에 동전이 있다!'], reward: 30 });
 const SEARCH_IDS = [...new Set(Object.values(SEARCH).map(o => o.id))];
 
 function searchObj(k) {
@@ -1863,8 +1911,8 @@ function win() {
     const extra = []; S.dex = S.dex || []; S.crystals = S.crystals || [];
     if (b.kind && !b.trainer && !b.rival && !S.dex.includes(b.kind)) { S.dex.push(b.kind); extra.push(`📖 도감에 <b>${b.name}</b>${josa(b.name, '이', '가')} 등록됐어요! (${S.dex.length}/${Object.keys(MON).length})`); }
     if (b.rare) badge('rare'); if (S.dex.length >= Object.keys(MON).length) badge('dex');
-    if (b.crystal && !S.crystals.includes(b.crystal)) { S.crystals.push(b.crystal); const [cx, cy] = b.crystal.split(',').map(Number), zid = zoneAt(cy, cx).id, n = crystalsIn(zid);
-      extra.push(`💎 <b>별빛 수정</b>을 얻었다! (이 지역 ${n}/3)`); if (n >= 3) extra.push(`🔓 ${BOSSES[zid - 1].name}의 보호막이 풀렸다! 이제 도전할 수 있어요.`); }
+    if (b.crystal && !S.crystals.includes(b.crystal)) { S.crystals.push(b.crystal); const [cx, cy] = b.crystal.split(',').map(Number), zid = czOf(cy, cx), n = crystalsIn(zid);
+      extra.push(`💎 <b>별빛 수정</b>을 얻었다! (이 지역 ${n}/${NEED})`); if (n >= NEED) extra.push(`🔓 ${BOSSES[zid - 1].name}의 보호막이 풀렸다! 이제 도전할 수 있어요.`); }
     if (b.trainer && !S.beaten.includes(b.trainer)) { S.beaten.push(b.trainer); extra.push(`🗨️ ${b.trName}: “${b.trLose}”`); if (S.beaten.length >= 5) badge('trainer'); }
     if (b.rival) { S.rival = S.rival || {}; S.rival[b.rival] = 'win'; extra.push(`🗨️ ${S.rivalName}: “윽… 졌다! 다음엔 꼭 이길 거야!”`); if ([2, 3, 4].every(k => S.rival[k] === 'win')) badge('rival'); }
     if (b.rare === 2 && Math.random() < .3) { const pp = pick(PETS.filter(x => x.r === '전설')); if (!S.pets.includes(pp.id)) { S.pets.push(pp.id); extra.push(`🎁 황금 외계인이 남긴 알에서 <b>[전설] ${pp.e} ${pp.n}</b>이 태어났다!`); } }
